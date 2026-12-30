@@ -17,19 +17,6 @@ export function PortraitArt() {
   )
 }
 
-export function AboutArt() {
-  return (
-    <svg viewBox="0 0 300 400" {...svg}>
-      <defs><pattern id="about-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill={C.peri} /></pattern></defs>
-      <rect width="300" height="400" fill={C.white} />
-      <rect width="300" height="400" fill="url(#about-dots)" opacity=".75" />
-      <rect x="62" y="86" width="176" height="228" fill={C.lav} />
-      <circle cx="150" cy="200" r="62" fill="none" stroke={C.cobalt} strokeWidth="1.5" />
-      <path d="M62 200h176M150 86v228" stroke={C.cobalt} strokeOpacity=".35" />
-    </svg>
-  )
-}
-
 export function DashboardArt() {
   return (
     <svg viewBox="0 0 640 400" {...svg}>

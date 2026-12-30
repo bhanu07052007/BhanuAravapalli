@@ -208,9 +208,31 @@ const certificationPlaceholder: Certification = {
 }
 
 export const certifications: Certification[] = [
-  { ...certificationPlaceholder },
-  { ...certificationPlaceholder },
-  { ...certificationPlaceholder },
+  {
+    title: 'The Web Developer Bootcamp 2026',
+    organisation: 'Udemy',
+    date: 'December 8, 2026',
+    image: 'https://drive.google.com/thumbnail?id=1f_OtZyXB3mqw-FaO3EmbvPfeJwosDAYZ&sz=w1000',
+    verificationUrl: 'https://drive.google.com/file/d/1f_OtZyXB3mqw-FaO3EmbvPfeJwosDAYZ/view?usp=drive_link',
+    status: 'Completed',
+  },
+
+  {
+    title: 'SQL (Intermediate)',
+    organisation: 'HackerRank',
+    date: 'March 14, 2026',
+    image: 'https://drive.google.com/thumbnail?id=1YcOf8Hr5_EMV5zIWzcghuSe3SOZRA5sj&sz=w1000',
+    verificationUrl: 'https://drive.google.com/file/d/1YcOf8Hr5_EMV5zIWzcghuSe3SOZRA5sj/view?usp=sharing',
+    status: 'Completed',
+  },
+  {
+    title: 'Certificate of Merit – Young Turks 2026',
+    organisation: 'Naukri Campus',
+    date: 'October 19, 2026',
+    image: 'https://drive.google.com/thumbnail?id=1FI5KqbaSvBhzSKyNE9G3UWS66XI5SpX9&sz=w1000',
+    verificationUrl: 'https://drive.google.com/file/d/1FI5KqbaSvBhzSKyNE9G3UWS66XI5SpX9/view?usp=sharing',
+    status: 'Completed',
+  },
 ]
 
 export const contact = {

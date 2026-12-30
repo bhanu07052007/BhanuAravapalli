@@ -1,5 +1,5 @@
-import { useCallback, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentType, type ReactNode } from 'react'
-import { AboutArt, CertificateArt, DashboardArt, GraphArt, HardwareArt, MatrixArt, ScoreboardArt, SensorArt, SketchArt, TerminalArt } from './components/art'
+import { useCallback, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties, type ReactNode } from 'react'
+import { CertificateArt, DashboardArt, GraphArt, HardwareArt, MatrixArt, ScoreboardArt, SensorArt, SketchArt, TerminalArt } from './components/art'
 import Navigation, { sectionToNav, type NavId } from './components/Navigation'
 import SectionNav from './components/SectionNav'
 import { ActionLink, Icon, Media, NoticeContext, Slot, isPlaceholder, type IconName } from './components/ui'
@@ -112,51 +112,178 @@ function Hero() {
 
 function PillarDiagram({ index }: { index: number }) {
   return (
-    <svg aria-hidden="true" width="64" height="64" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="1.4">
-      {index === 0 && <><rect x="8" y="34" width="40" height="13" rx="2" /><rect x="14" y="21" width="28" height="11" rx="2" /><rect x="20" y="9" width="16" height="10" rx="2" /></>}
-      {index === 1 && <><circle cx="28" cy="11" r="5" /><circle cx="12" cy="44" r="4" /><circle cx="28" cy="44" r="4" /><circle cx="44" cy="44" r="4" /><path d="M28 16v24M25 15 13 40M31 15l12 25" /></>}
-      {index === 2 && <><ellipse cx="28" cy="28" rx="24" ry="10" transform="rotate(-25 28 28)" /><circle cx="28" cy="28" r="6" /><circle cx="48" cy="18" r="3" fill="currentColor" /></>}
+    <svg
+      aria-hidden="true"
+      width="56"
+      height="56"
+      viewBox="0 0 56 56"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="about-diagram size-12 shrink-0 sm:size-14"
+    >
+      {index === 0 && (
+        <>
+          <rect className="about-layer about-layer-base" x="8" y="35" width="40" height="12" rx="2" />
+          <rect className="about-layer about-layer-mid" x="14" y="21" width="28" height="11" rx="2" />
+          <rect className="about-layer about-layer-top" x="20" y="8" width="16" height="10" rx="2" />
+        </>
+      )}
+      {index === 1 && (
+        <>
+          <path d="M28 16v24M25 15 13 40M31 15l12 25" strokeOpacity="0.5" className="about-edge" />
+          <circle cx="28" cy="11" r="5" fill="currentColor" fillOpacity="0.14" className="about-node about-node-core" />
+          <circle cx="12" cy="44" r="4" className="about-node" />
+          <circle cx="28" cy="44" r="4" className="about-node" />
+          <circle cx="44" cy="44" r="4" className="about-node" />
+        </>
+      )}
+      {index === 2 && (
+        <g transform="rotate(-24 28 28)">
+          <ellipse cx="28" cy="28" rx="20.5" ry="8.5" strokeOpacity="0.65" />
+          <circle cx="28" cy="28" r="6" fill="currentColor" fillOpacity="0.14" className="about-node about-node-core" />
+          <circle cx="48.5" cy="28" r="5.5" fill="currentColor" stroke="none" opacity="0.18" className="about-orbit-halo" />
+          <circle cx="48.5" cy="28" r="3" fill="currentColor" stroke="none" />
+        </g>
+      )}
     </svg>
   )
 }
 
+function IntroStatement({ text }: { text: string }) {
+  const accentPhrase = 'beneath the surface'
+  const idx = text.indexOf(accentPhrase)
+  if (idx === -1) return <>{text}</>
+  const before = text.slice(0, idx)
+  const rest = text.slice(idx + accentPhrase.length)
+  // Keep trailing punctuation attached to the inline-block span so it never orphans onto a new line.
+  const punctMatch = rest.match(/^([.,;:!?]+)/)
+  const trailingPunct = punctMatch ? punctMatch[1] : ''
+  const after = rest.slice(trailingPunct.length)
+  return (
+    <>
+      {before}
+      <span className="whitespace-nowrap">
+        <span className="about-accent-phrase font-serif font-normal tracking-[-0.015em] text-cobalt italic">
+          {accentPhrase}
+        </span>
+        {trailingPunct}
+      </span>
+      {after}
+    </>
+  )
+}
+
+const pillarMeta = ['Idea → Product', 'Systems → Clarity', 'Research → Practice']
+
 function About() {
-  const steps = ['md:mt-0', 'md:mt-14', 'md:mt-28']
   return (
     <section id="about" tabIndex={-1} className="section-y">
       <div className="page-wrap">
         <SectionHead index="02" label="About">Engineering Ideas <Serif>Into</Serif> Reality.</SectionHead>
-        <div className="mt-12 grid gap-10 md:grid-cols-12 md:gap-6 lg:mt-20">
-          <figure data-reveal className="relative md:col-span-5 lg:col-span-4">
-            <span aria-hidden="true" className="absolute -top-3 -left-3 hidden size-24 rounded-md bg-lavender md:block" />
-            <Media src={profile.aboutImage} alt="Bhanu Aravapalli" label="[INSERT PHOTOGRAPH OR VISUAL]" className="relative aspect-[4/3] rounded-md border border-line bg-surface md:aspect-[3/4]" imgClassName="object-top"><AboutArt /></Media>
-            <figcaption className="label mt-3 flex justify-between text-subtle"><span>Fig. 02</span><span>Personal visual</span></figcaption>
-          </figure>
-          <div data-reveal className="flex flex-col justify-between gap-10 md:col-span-7 lg:col-span-7 lg:col-start-6">
-            <p className="max-w-[34ch] font-display text-quote font-medium text-balance">
-              <span aria-hidden="true" className="mb-4 block font-serif text-[4rem] leading-[.5] text-periwinkle">“</span>
-              {about.intro}
+
+        {/* Full-width editorial manifesto without a side visual column */}
+        <div data-reveal className="about-manifesto mt-10 lg:mt-11">
+          <div className="relative pl-5 sm:pl-8 lg:pl-10">
+            <span
+              aria-hidden="true"
+              className="about-rule absolute inset-y-1 left-0 w-[2.5px] rounded-full bg-gradient-to-b from-cobalt via-cobalt to-periwinkle"
+            />
+            <span
+              aria-hidden="true"
+              className="mb-2.5 block font-serif text-[3rem] leading-[0.45] text-periwinkle select-none sm:text-[3.5rem]"
+            >
+              “
+            </span>
+            <p className="max-w-[46ch] font-display text-[clamp(1.375rem,1.02rem+1.3vw,2.125rem)] leading-[1.3] font-medium tracking-[-0.025em] text-ink text-balance">
+              <IntroStatement text={about.intro} />
             </p>
-            <div className="grid gap-3 border-t border-line pt-6 sm:grid-cols-7 sm:gap-6">
-              <p className="label text-subtle sm:col-span-2">In practice</p>
-              <p className="max-w-[52ch] text-body text-subtle sm:col-span-5">{about.supporting}</p>
+          </div>
+
+          <div className="mt-8 grid gap-5 border-t border-line pt-6 lg:mt-9 lg:grid-cols-12 lg:items-start lg:gap-6">
+            <p className="label flex items-center gap-2.5 text-subtle lg:col-span-3 lg:pt-1">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-cobalt" />
+              In practice
+            </p>
+            <p className="max-w-[54ch] text-body text-subtle lg:col-span-6">{about.supporting}</p>
+            <div className="border-t border-line pt-4 lg:col-span-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+              <p className="label text-subtle">Focus</p>
+              <p className="mt-1.5 font-display text-body-sm leading-snug font-semibold text-ink">
+                Interfaces, Architecture &amp; Intelligent Systems
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Principles are set as a typographic staircase rather than cards. */}
-        <ol data-reveal className="mt-16 grid gap-12 md:grid-cols-3 md:gap-6 lg:mt-24">
-          {about.pillars.map((pillar, i) => (
-            <li key={pillar.word} className={`group border-t-2 pt-6 ${i === 0 ? 'border-ink' : i === 1 ? 'border-cobalt' : 'border-periwinkle'} ${steps[i]}`}>
-              <div className="flex items-start justify-between gap-4">
-                <span className="label text-cobalt">Principle {pad(i + 1)}</span>
-                <span className="text-cobalt transition-transform duration-500 group-hover:-translate-y-1"><PillarDiagram index={i} /></span>
-              </div>
-              <h3 className="mt-8 font-display text-h3 font-bold uppercase">{pillar.word}</h3>
-              <p className="mt-4 max-w-[32ch] text-body text-subtle">{pillar.text}</p>
-            </li>
-          ))}
-        </ol>
+        {/* Three principles organized across the full horizontal canvas */}
+        <div className="mt-11 lg:mt-12">
+          <div data-reveal className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+            <p className="label flex items-center gap-2 text-subtle">
+              <span className="text-cobalt">03</span>
+              <span>Core Principles</span>
+            </p>
+            <p className="label text-subtle">Build → Understand → Explore</p>
+          </div>
+
+          <ol data-reveal className="about-pillars mt-5 grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-5">
+            {about.pillars.map((pillar, i) => {
+              const barColor =
+                i === 0 ? 'bg-ink group-hover:bg-cobalt' : i === 1 ? 'bg-cobalt' : 'bg-periwinkle group-hover:bg-cobalt'
+              const cardSurface =
+                i === 1
+                  ? 'border-cobalt/20 bg-gradient-to-b from-lavender/55 via-surface to-surface hover:border-cobalt/50'
+                  : 'border-line bg-surface hover:border-cobalt/40'
+
+              return (
+                <li
+                  key={pillar.word}
+                  style={{ '--pillar-index': i } as CSSProperties}
+                  className={`about-pillar group relative flex flex-col overflow-hidden rounded-md border p-6 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-float sm:grid sm:grid-cols-[9.5rem_1fr] sm:items-center sm:gap-8 sm:p-6 lg:flex lg:flex-col lg:items-stretch lg:gap-0 lg:p-5 xl:p-6 ${cardSurface}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`about-pillar-bar absolute inset-x-0 top-0 h-[3px] origin-left transition-colors duration-300 ${barColor}`}
+                  />
+
+                  <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-start sm:justify-between sm:self-stretch sm:border-r sm:border-line/80 sm:pr-6 lg:flex-row lg:items-start lg:border-r-0 lg:pr-0">
+                    <span
+                      aria-hidden="true"
+                      className="font-display text-[2.25rem] leading-none font-bold tracking-[-0.04em] text-transparent transition-all duration-300 [-webkit-text-stroke:1.25px_var(--color-periwinkle)] group-hover:[-webkit-text-stroke-color:var(--color-cobalt)] sm:text-[2.75rem] lg:text-[2.25rem] xl:text-[2.625rem]"
+                    >
+                      {pad(i + 1)}
+                    </span>
+                    <span className="text-cobalt">
+                      <PillarDiagram index={i} />
+                    </span>
+                  </div>
+
+                  <div className="mt-6 flex flex-1 flex-col sm:mt-0 lg:mt-6">
+                    <div className="flex-1">
+                      <p className="label text-cobalt">Principle {pad(i + 1)}</p>
+                      <h3 className="mt-1.5 font-display text-[1.5rem] leading-[1.1] font-bold tracking-[-0.025em] text-ink uppercase transition-colors duration-300 group-hover:text-cobalt sm:text-[1.625rem] lg:text-[1.3125rem] xl:text-[1.6875rem] 2xl:text-[1.875rem]">
+                        {pillar.word}
+                      </h3>
+                      <p className="mt-3 max-w-[38ch] text-body-sm leading-[1.6] text-subtle lg:max-w-none">
+                        {pillar.text}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/90 pt-3.5">
+                      <span className="font-mono text-micro font-medium tracking-[0.06em] text-subtle uppercase">
+                        {pillarMeta[i]}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-6 bg-cobalt/40 transition-all duration-300 group-hover:w-10 group-hover:bg-cobalt"
+                      />
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   )

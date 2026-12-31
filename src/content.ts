@@ -4,6 +4,9 @@
  * Images: place files in /public/images and reference them as '/images/file-name.jpg'.
  */
 
+const baseUrl = import.meta.env.BASE_URL
+const profilePhoto = `${baseUrl}images/bhanu-profile.webp`
+
 export const profile = {
   firstName: 'Bhanu',
   lastName: 'Aravapalli',
@@ -11,13 +14,17 @@ export const profile = {
   institution: 'IIITDM Kancheepuram',
   // Edit this text, or set it to '' to hide the availability indicator.
   availability: 'Open to opportunities',
-  heroPhoto: '',
-  aboutImage: '',
-  resumePdf: '[PASTE_RESUME_PDF_LINK_HERE]',
+  heroPhoto: profilePhoto,
+  aboutImage: profilePhoto,
+  // Primary resume source served from /public so downloads are fast and reliable.
+  resumePdf: `${baseUrl}Bhanu_Aravapalli_Resume.pdf`,
+  // Google Drive backup link (kept as fallback reference only).
+  resumeBackupUrl: 'https://drive.google.com/file/d/1GSnPPOeSEn7fsknv3ugSd-jT6nRQH2HP/view?usp=sharing',
   // A plain email address is also accepted; it becomes a mailto: link automatically.
-  email: '[PASTE_EMAIL_LINK_HERE]',
-  linkedin: '[PASTE_LINKEDIN_URL_HERE]',
-  github: '[PASTE_GITHUB_URL_HERE]',
+  email: 'bhanuaravapalli1@gmail.com',
+  phone: '+91 7337312316',
+  linkedin: 'https://www.linkedin.com/in/bhanu-aravapalli/',
+  github: 'https://github.com/bhanu07052007',
 }
 
 export const navigation = [
@@ -79,9 +86,13 @@ export type Project = {
   details: string
   // Up to three images. The first image is the main visual.
   images: string[]
+  // Optional accessible alt text for project screenshots, indexed to match `images`.
+  imageAlts?: string[]
   // Remove a key to hide that button. Leave a [PLACEHOLDER] to keep the button visible until a link is added.
   links: { github?: string; demo?: string; project?: string }
   detailsUrl: string
+  // Optional: when set, the Case Study button opens this URL directly in a new tab.
+  caseStudyUrl?: string
   // Optional: shows a status tag when set.
   status?: 'Completed' | 'In development'
 }
@@ -96,34 +107,117 @@ const projectPlaceholders = {
 
 export const projects: Project[] = [
   {
-    ...projectPlaceholders,
     name: 'Attendance Manager',
     category: 'Full-Stack Web Application',
-    links: { github: '[PASTE_GITHUB_LINK_HERE]', demo: '[PASTE_LIVE_DEMO_LINK_HERE]' },
+    description:
+      'A full-stack attendance management platform designed for students to manage academic attendance, monitor attendance percentages, and calculate safe bunk limits through an intuitive interface.',
+    technologies: [
+      'React',
+      'TypeScript',
+      'Node.js',
+      'Express.js',
+      'MongoDB',
+      'Mongoose',
+      'JWT',
+      'Nodemailer',
+    ],
+    details:
+      'Implemented OTP-based authentication using college email addresses, student-specific data isolation, timetable management, attendance tracking, attendance percentage calculations, and a safe bunk calculator. Includes REST APIs, MongoDB integration, and a responsive frontend.',
+    images: [`${baseUrl}images/attendance-manager.webp`],
+    imageAlts: [
+      'Attendance Manager dashboard showing 66.7% overall attendance, registered subjects, weekly timetable, and navigation sidebar',
+    ],
+    links: {
+      github: 'https://github.com/bhanu07052007/Attendance_Manager',
+      demo: 'https://attendance-manager-v2fu.onrender.com/',
+    },
+    detailsUrl: 'https://github.com/bhanu07052007/Attendance_Manager#readme',
   },
+
   {
-    ...projectPlaceholders,
     name: 'Krikbuzz Live',
-    category: 'Full-Stack Development',
-    links: { github: '[PASTE_GITHUB_LINK_HERE]', demo: '[PASTE_LIVE_DEMO_LINK_HERE]' },
+    category: 'AI-Powered Real-Time Application',
+    description:
+      'An interactive real-time cricket match centre combining live ball-by-ball updates, AI-powered commentary, match predictions, and conversational match insights.',
+    technologies: [
+      'React',
+      'JavaScript',
+      'Node.js',
+      'Express.js',
+      'MongoDB',
+      'WebSockets',
+      'REST APIs',
+      'LLM Integration',
+    ],
+    details:
+      'Developed a real-time match simulation and communication architecture using WebSockets. Implemented asynchronous AI commentary, persistent ball-by-ball updates, live prediction probabilities, and an Ask the Match AI assistant. Includes backend APIs and MongoDB persistence.',
+    images: [`${baseUrl}images/krikbuzz-live.webp`],
+    imageAlts: [
+      'Krikbuzz Live real-time cricket match centre displaying live scorecard, recent balls, win probability, and AI-moderated live chat',
+    ],
+    links: {
+      github:
+        'https://github.com/bhanu07052007/Krikbuzz-Live-a-live-cricket-match-centre-with-AI',
+      demo: 'https://krikbuzz-live-frontend-q5x9.onrender.com',
+    },
+    detailsUrl:
+      'https://github.com/bhanu07052007/Krikbuzz-Live-a-live-cricket-match-centre-with-AI#readme',
   },
+
   {
-    ...projectPlaceholders,
-    name: 'Mental Energy Monitoring System',
-    category: 'IoT / Smart Product Design',
-    links: { project: '[PASTE_PROJECT_LINK_HERE]' },
-  },
-  {
-    ...projectPlaceholders,
-    name: 'Travel Planning & Budget Management System',
-    category: 'C++ / Object-Oriented Programming',
-    links: { github: '[PASTE_GITHUB_LINK_HERE]' },
-  },
-  {
-    ...projectPlaceholders,
-    name: 'ADHD and Sex Prediction Using Brain Connectivity',
+    name: 'ADHD and Gender Prediction Using Brain Connectivity',
     category: 'Machine Learning / Pattern Recognition',
-    links: { github: '[PASTE_GITHUB_LINK_HERE]' },
+    description:
+      'A machine learning research project exploring ADHD and gender prediction using brain connectivity features and structured subject-level datasets.',
+    technologies: [
+      'Python',
+      'NumPy',
+      'Pandas',
+      'Scikit-learn',
+      'Machine Learning',
+      'Brain Connectivity Analysis',
+      'Data Preprocessing',
+    ],
+    details:
+      'Worked with brain connectivity datasets containing approximately 19,900 connectivity features. The project includes subject-level dataset preparation, feature processing, machine learning experimentation, and model evaluation using separate training and testing datasets.',
+    images: [`${baseUrl}images/adhd-gender-prediction.webp`],
+    imageAlts: [
+      'ADHD and Gender Prediction Using Brain Connectivity pipeline diagram showing fMRI scans, correlation heatmap, 19,900 features with PCA and LDA, SVM classification, and ADHD and gender predictions',
+    ],
+    links: {
+      github:
+        'https://github.com/bhanu07052007/Predicting-ADHD-and-Gender-from-Brain-Connectivity',
+    },
+    detailsUrl:
+      'https://github.com/bhanu07052007/Predicting-ADHD-and-Gender-from-Brain-Connectivity/blob/main/README.md',
+    caseStudyUrl:
+      'https://github.com/bhanu07052007/Predicting-ADHD-and-Gender-from-Brain-Connectivity/blob/main/README.md',
+  },
+
+  {
+    name: 'LAN Collaborative Whiteboard',
+    category: 'Networking / Python Application',
+    description:
+      'A LAN-based collaborative whiteboard application designed to enable multiple users to interact and collaborate through a shared drawing interface.',
+    technologies: [
+      'Python',
+      'PySide6',
+      'Networking',
+      'Socket Programming',
+      'Real-Time Communication',
+    ],
+    details:
+      'Developed a desktop-based collaborative whiteboard concept using Python and PySide6, focusing on network-based communication and shared interactive drawing functionality.',
+    images: [`${baseUrl}images/lan-collaborative-whiteboard.webp`],
+    imageAlts: [
+      'LAN Collaborative Whiteboard desktop app with drawing toolbar, shared canvas, participants list, and group chat panel',
+    ],
+    links: {
+      github:
+        'https://github.com/bhanu07052007/LAN-Collaborative-Whiteboard',
+    },
+    detailsUrl:
+      'https://github.com/bhanu07052007/LAN-Collaborative-Whiteboard#readme',
   },
 ]
 

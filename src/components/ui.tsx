@@ -1,8 +1,8 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type HTMLAttributeReferrerPolicy, type ReactNode } from 'react'
 
 export type IconName =
   | 'arrowUpRight' | 'arrowRight' | 'arrowDown' | 'arrowUp' | 'download' | 'expand' | 'menu' | 'close'
-  | 'plus' | 'edit' | 'mail' | 'github' | 'linkedin' | 'monitor' | 'server' | 'database' | 'spark'
+  | 'plus' | 'edit' | 'mail' | 'phone' | 'github' | 'linkedin' | 'monitor' | 'server' | 'database' | 'spark'
   | 'tool' | 'school' | 'check' | 'image' | 'home' | 'user' | 'layers' | 'grid' | 'route' | 'file' | 'chevronUp'
   | 'award' | 'more'
 
@@ -18,6 +18,7 @@ const paths: Record<IconName, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4" />,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></>,
+  phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />,
   github: <path d="M9 19c-4 1.3-4-2-6-2.5m12 5.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
   linkedin: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 10.5V17M8 7v.01M12 17v-6.5M12 13.5c0-3.5 5-3.5 5 0V17" /></>,
   monitor: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>,
@@ -48,13 +49,33 @@ export function Icon({ name, size = 18, className = '' }: { name: IconName; size
 }
 
 /** True for empty values and unfilled tokens such as "[PASTE_GITHUB_LINK_HERE]". */
-export const isPlaceholder = (value?: string) => !value || /^\s*\[[^\]]*\]\s*$/.test(value)
+export const isPlaceholder = (value?: string) => !value?.trim() || /^\s*\[[^\]]*\]\s*$/.test(value)
+
+function getImageCandidates(src: string): string[] {
+  const trimmed = src.trim()
+  if (!trimmed) return []
+  const candidates = [trimmed]
+  try {
+    const url = new URL(trimmed)
+    // Google Drive thumbnail URLs redirect to lh3.googleusercontent.com; keep a direct fallback on error.
+    if (url.hostname === 'drive.google.com' && url.pathname === '/thumbnail') {
+      const id = url.searchParams.get('id')
+      if (id) {
+        const size = url.searchParams.get('sz') || 'w1000'
+        candidates.push(`https://lh3.googleusercontent.com/d/${id}=${size}`)
+      }
+    }
+  } catch {
+    // Relative or non-URL paths (e.g. /images/file.jpg) stay as-is.
+  }
+  return candidates
+}
 
 const resolveUrl = (url: string) => (url.includes('@') && !url.includes(':') ? `mailto:${url}` : url)
 
 export const NoticeContext = createContext<(message: string) => void>(() => {})
 
-export function ActionLink({ url, className, children, download = false }: { url: string; className: string; children: ReactNode; download?: boolean }) {
+export function ActionLink({ url, className, children, download = false }: { url: string; className: string; children: ReactNode; download?: boolean | string }) {
   const notify = useContext(NoticeContext)
   if (isPlaceholder(url)) {
     return <button type="button" className={className} onClick={() => notify("This link hasn't been added yet.")}>{children}</button>
@@ -62,7 +83,7 @@ export function ActionLink({ url, className, children, download = false }: { url
   const href = resolveUrl(url)
   const external = /^https?:/.test(href)
   return (
-    <a href={href} className={className} download={download || undefined} target={external && !download ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}>
+    <a href={href} className={className} download={download || undefined} target={external && !download ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
       {children}
     </a>
   )
@@ -80,13 +101,46 @@ export function Slot({ value, dark = false, icon = 'edit' }: { value: string; da
   )
 }
 
-export function Media({ src, alt, label, className = '', imgClassName = '', children, dark = false }: { src: string; alt: string; label: string; className?: string; imgClassName?: string; children: ReactNode; dark?: boolean }) {
-  const [failed, setFailed] = useState(false)
-  const showImage = !isPlaceholder(src) && !failed
+export function Media({
+  src,
+  alt,
+  label,
+  className = '',
+  imgClassName = '',
+  fit = 'cover',
+  loading = 'lazy',
+  referrerPolicy = 'no-referrer',
+  children,
+  dark = false,
+}: {
+  src: string
+  alt: string
+  label: string
+  className?: string
+  imgClassName?: string
+  fit?: 'cover' | 'contain'
+  loading?: 'eager' | 'lazy'
+  referrerPolicy?: HTMLAttributeReferrerPolicy
+  children: ReactNode
+  dark?: boolean
+}) {
+  const [attemptState, setAttemptState] = useState<{ src: string; index: number }>({ src, index: 0 })
+  const candidates = isPlaceholder(src) ? [] : getImageCandidates(src)
+  const attemptIndex = attemptState.src === src ? attemptState.index : 0
+  const activeSrc = candidates[attemptIndex]
+  const fitClass = fit === 'contain' ? 'object-contain' : 'object-cover'
+
   return (
     <div className={`relative isolate overflow-hidden ${className}`}>
-      {showImage ? (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] ${imgClassName}`} />
+      {activeSrc ? (
+        <img
+          src={activeSrc}
+          alt={alt}
+          loading={loading}
+          referrerPolicy={referrerPolicy}
+          onError={() => setAttemptState({ src, index: attemptIndex + 1 })}
+          className={`absolute inset-0 size-full ${fitClass} transition-transform duration-700 ease-out group-hover:scale-[1.02] ${imgClassName}`}
+        />
       ) : (
         <>
           <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.02]">{children}</div>

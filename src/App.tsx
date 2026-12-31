@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { CertificateArt, DashboardArt, GraphArt, HardwareArt, MatrixArt, ScoreboardArt, SensorArt, SketchArt, TerminalArt } from './components/art'
 import Navigation, { sectionToNav, type NavId } from './components/Navigation'
 import SectionNav from './components/SectionNav'
@@ -75,7 +75,7 @@ function Hero() {
               <a href="#projects" className="btn btn-primary group">
                 Explore Projects <Icon name="arrowDown" size={15} className="transition-transform group-hover:translate-y-0.5" />
               </a>
-              <ActionLink url={profile.resumePdf} download className="btn btn-ghost">
+              <ActionLink url={profile.resumePdf} download="Bhanu_Aravapalli_Resume.pdf" className="btn btn-ghost">
                 Download Resume <Icon name="download" size={15} />
               </ActionLink>
               <a href="#contact" className="btn btn-accent-outline">
@@ -96,7 +96,16 @@ function Hero() {
           <div className="max-w-[340px] lg:col-span-4 lg:w-full lg:justify-self-end">
             <div className="relative isolate aspect-[4/3] overflow-hidden rounded-md bg-lavender lg:aspect-[4/5]">
               {!isPlaceholder(profile.heroPhoto) && (
-                <img src={profile.heroPhoto} alt="Portrait of Bhanu Aravapalli" className="absolute inset-0 size-full object-cover" />
+                <img
+                  src={profile.heroPhoto}
+                  alt="Portrait of Bhanu Aravapalli"
+                  width={1080}
+                  height={1217}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="absolute inset-0 size-full object-cover object-[50%_18%]"
+                />
               )}
             </div>
           </div>
@@ -403,21 +412,29 @@ function ProjectInfo({ project, index, dark = false }: { project: Project; index
           if (url === undefined) return null
           return <ActionLink key={key} url={url} className={pill}>{linkTypes[key].label}<Icon name={linkTypes[key].icon} size={14} /></ActionLink>
         })}
-        <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)} className={`${pill} ${open ? 'chip-link-on' : ''}`}>
-          Case Study <Icon name="plus" size={14} className={`transition-transform duration-300 ${open ? 'rotate-45' : ''}`} />
-        </button>
+        {project.caseStudyUrl && !isPlaceholder(project.caseStudyUrl) ? (
+          <a href={project.caseStudyUrl} target="_blank" rel="noopener noreferrer" className={pill}>
+            Case Study <Icon name="arrowUpRight" size={14} />
+          </a>
+        ) : (
+          <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)} className={`${pill} ${open ? 'chip-link-on' : ''}`}>
+            Case Study <Icon name="plus" size={14} className={`transition-transform duration-300 ${open ? 'rotate-45' : ''}`} />
+          </button>
+        )}
       </div>
-      <div id={panelId} inert={!open} className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="overflow-hidden">
-          <div className={`mt-6 border-t pt-5 ${dark ? 'border-night-text/15' : 'border-line'}`}>
-            <p className={label}>Project details</p>
-            <p className={`mt-3 max-w-[52ch] text-body-sm ${body}`}><Slot value={project.details} dark={dark} /></p>
-            <ActionLink url={project.detailsUrl} className={`mt-3 inline-flex min-h-11 items-center gap-2 font-display text-body-sm font-semibold underline decoration-1 underline-offset-4 transition-colors ${dark ? 'text-periwinkle hover:text-white' : 'text-cobalt hover:text-ink'}`}>
-              Read full case study <Icon name="arrowRight" size={15} />
-            </ActionLink>
+      {!(project.caseStudyUrl && !isPlaceholder(project.caseStudyUrl)) && (
+        <div id={panelId} inert={!open} className={`grid transition-[grid-template-rows] duration-500 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+          <div className="overflow-hidden">
+            <div className={`mt-6 border-t pt-5 ${dark ? 'border-night-text/15' : 'border-line'}`}>
+              <p className={label}>Project details</p>
+              <p className={`mt-3 max-w-[52ch] text-body-sm ${body}`}><Slot value={project.details} dark={dark} /></p>
+              <ActionLink url={project.detailsUrl} className={`mt-3 inline-flex min-h-11 items-center gap-2 font-display text-body-sm font-semibold underline decoration-1 underline-offset-4 transition-colors ${dark ? 'text-periwinkle hover:text-white' : 'text-cobalt hover:text-ink'}`}>
+                Read full case study <Icon name="arrowRight" size={15} />
+              </ActionLink>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -440,6 +457,7 @@ function WindowFrame({ title, dark = false, children }: { title: string; dark?: 
 
 type LayoutProps = { project: Project; index: number }
 const image = (project: Project, n: number) => project.images[n] ?? ''
+const imageAlt = (project: Project, n: number, fallback: string) => project.imageAlts?.[n] ?? `${project.name} ${fallback}`
 const anchor = (index: number) => `project-${pad(index + 1)}`
 const articleGrid = 'grid [&>*]:min-w-0'
 
@@ -448,7 +466,16 @@ function FeatureProject({ project, index }: LayoutProps) {
     <article id={anchor(index)} data-reveal className={`group ${articleGrid} gap-8 xl:grid-cols-12 xl:gap-10`}>
       <div className="xl:col-span-7">
         <WindowFrame title={slug(project.name)}>
-          <Media src={image(project, 0)} alt={`${project.name} screenshot`} label="[ADD_PROJECT_SCREENSHOT]" className="aspect-[16/10]"><DashboardArt /></Media>
+          <Media
+            src={image(project, 0)}
+            alt={imageAlt(project, 0, 'screenshot')}
+            label="[ADD_PROJECT_SCREENSHOT]"
+            fit="contain"
+            className="aspect-[16/10] bg-[#181a20]"
+            imgClassName="object-center"
+          >
+            <DashboardArt />
+          </Media>
         </WindowFrame>
       </div>
       <div className="flex flex-col justify-between gap-6 xl:col-span-5"><Outline n={index + 1} /><ProjectInfo project={project} index={index} /></div>
@@ -457,20 +484,56 @@ function FeatureProject({ project, index }: LayoutProps) {
 }
 
 function SplitProject({ project, index }: LayoutProps) {
+  const hasImage = !isPlaceholder(image(project, 0))
   return (
     <article id={anchor(index)} data-reveal className={`group ${articleGrid} gap-8 xl:grid-cols-12 xl:gap-10`}>
       <div className="flex flex-col justify-between gap-6 xl:col-span-5"><Outline n={index + 1} /><ProjectInfo project={project} index={index} /></div>
       <div className="relative order-first xl:order-none xl:col-span-7">
         <WindowFrame title={slug(project.name)} dark>
-          <Media src={image(project, 0)} alt={`${project.name} screenshot`} label="[ADD_PROJECT_SCREENSHOT]" className="aspect-[16/10]" dark><ScoreboardArt /></Media>
+          <Media
+            src={image(project, 0)}
+            alt={imageAlt(project, 0, 'screenshot')}
+            label="[ADD_PROJECT_SCREENSHOT]"
+            fit="contain"
+            className="aspect-[16/10] bg-[#fcfcfc]"
+            imgClassName="object-top"
+            dark
+          >
+            <ScoreboardArt />
+          </Media>
         </WindowFrame>
-        <span aria-hidden="true" className="label absolute top-[3.75rem] right-4 inline-flex items-center gap-2 rounded-full bg-cobalt px-3 py-1.5 text-white"><span className="size-1.5 rounded-full bg-white" />Live</span>
+        {!hasImage && (
+          <span aria-hidden="true" className="label absolute top-[3.75rem] right-4 inline-flex items-center gap-2 rounded-full bg-cobalt px-3 py-1.5 text-white"><span className="size-1.5 rounded-full bg-white" />Live</span>
+        )}
       </div>
     </article>
   )
 }
 
 function GalleryProject({ project, index }: LayoutProps) {
+  const realImages = project.images.filter(src => !isPlaceholder(src))
+  if (realImages.length === 1) {
+    return (
+      <article id={anchor(index)} data-reveal className={`group ${articleGrid} gap-8 xl:grid-cols-12 xl:items-center xl:gap-10`}>
+        <div className="xl:col-span-7">
+          <div className="overflow-hidden rounded-md border border-line bg-[#0d1d43] shadow-frame">
+            <Media
+              src={image(project, 0)}
+              alt={imageAlt(project, 0, 'architecture diagram')}
+              label="[ADD_PROJECT_IMAGE]"
+              fit="contain"
+              className="aspect-[16/9] bg-[#0d1d43]"
+              imgClassName="object-center"
+              dark
+            >
+              <HardwareArt />
+            </Media>
+          </div>
+        </div>
+        <div className="flex flex-col justify-between gap-6 xl:col-span-5"><Outline n={index + 1} /><ProjectInfo project={project} index={index} /></div>
+      </article>
+    )
+  }
   return (
     <article id={anchor(index)} data-reveal className={`${articleGrid} gap-3 sm:grid-cols-8 xl:grid-cols-12`}>
       <div className="group sm:col-span-5 xl:col-span-4">
@@ -491,7 +554,17 @@ function TerminalProject({ project, index }: LayoutProps) {
       <div className="flex flex-col gap-6 xl:col-span-5"><Outline n={index + 1} /><ProjectInfo project={project} index={index} dark /></div>
       <div className="xl:col-span-7">
         <WindowFrame title={`~/${slug(project.name)}`} dark>
-          <Media src={image(project, 0)} alt={`${project.name} screenshot`} label="[ADD_PROJECT_IMAGE]" className="aspect-[16/11]" dark><TerminalArt /></Media>
+          <Media
+            src={image(project, 0)}
+            alt={imageAlt(project, 0, 'screenshot')}
+            label="[ADD_PROJECT_IMAGE]"
+            fit="contain"
+            className="aspect-[16/10] bg-[#eff4f9]"
+            imgClassName="object-center"
+            dark
+          >
+            <TerminalArt />
+          </Media>
         </WindowFrame>
       </div>
     </article>
@@ -634,7 +707,17 @@ function Education() {
         <ul>
           {certifications.map((cert, i) => (
             <li key={i} data-reveal className="group grid gap-5 border-b border-line py-6 sm:grid-cols-[10rem_1fr] sm:gap-6 lg:grid-cols-[14rem_1fr_auto] lg:items-center lg:gap-10">
-              <Media src={cert.image} alt={`${cert.title} certificate`} label="[ADD_CERTIFICATE_IMAGE]" className="aspect-[16/10] rounded-md border border-line"><CertificateArt /></Media>
+              <Media
+                src={cert.image}
+                alt={`${cert.title} certificate`}
+                label="[ADD_CERTIFICATE_IMAGE]"
+                fit="contain"
+                loading="eager"
+                className="aspect-[16/10] rounded-md border border-line bg-surface"
+                imgClassName="p-1.5"
+              >
+                <CertificateArt />
+              </Media>
               <div className="min-w-0">
                 <p className="label text-cobalt">C—{pad(i + 1)} · Credential</p>
                 <h4 className="mt-3 font-display text-h4 font-semibold"><Slot value={cert.title} /></h4>
@@ -713,10 +796,21 @@ function ResumeMockup({ onInsert, className = '' }: { onInsert: () => void; clas
   )
 }
 
-function Resume() {
+const RESUME_FILENAME = 'Bhanu_Aravapalli_Resume.pdf'
+
+function Resume({
+  dialogRef,
+  modalOpen,
+  onOpenModal,
+  onCloseModal,
+}: {
+  dialogRef: RefObject<HTMLDialogElement | null>
+  modalOpen: boolean
+  onOpenModal: () => void
+  onCloseModal: () => void
+}) {
   const notify = useContext(NoticeContext)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const dialogTitleId = useId()
   const [localPreview, setLocalPreview] = useState<ResumePreview | null>(null)
 
@@ -724,7 +818,7 @@ function Resume() {
   const activePreview: ResumePreview | null = localPreview
     ? localPreview
     : configuredUrl
-      ? { url: configuredUrl, name: 'RESUME.PDF', kind: 'pdf', local: false }
+      ? { url: configuredUrl, name: RESUME_FILENAME, kind: 'pdf', local: false }
       : null
 
   useEffect(() => {
@@ -766,11 +860,12 @@ function Resume() {
   }
 
   const openFullScreen = () => {
-    dialogRef.current?.showModal()
+    onOpenModal()
   }
 
   const closeFullScreen = () => {
     dialogRef.current?.close()
+    onCloseModal()
   }
 
   const metadata: [string, string][] = [
@@ -791,7 +886,7 @@ function Resume() {
       )
     }
     return (
-      <ActionLink url={profile.resumePdf} download className="btn btn-primary">
+      <ActionLink url={profile.resumePdf} download={RESUME_FILENAME} className="btn btn-primary">
         Download PDF <Icon name="download" size={15} />
       </ActionLink>
     )
@@ -816,8 +911,8 @@ function Resume() {
           aria-label="Insert resume preview file"
         />
 
-        <div data-reveal className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:items-center lg:gap-6">
-          <div className="lg:col-span-4">
+        <div data-reveal className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:items-start lg:gap-6">
+          <div className="lg:sticky lg:top-8 lg:col-span-4">
             <dl className="border-t border-line">
               {metadata.map(([term, value]) => (
                 <div
@@ -839,7 +934,11 @@ function Resume() {
           </div>
 
           <div className="lg:col-span-7 lg:col-start-6">
-            <div className="relative flex h-[27rem] flex-col overflow-hidden rounded-lg border border-line bg-canvas sm:h-[33rem] lg:aspect-[6/5] lg:h-auto">
+            <div
+              className={`relative flex flex-col overflow-hidden rounded-lg border border-line bg-canvas ${
+                activePreview ? '' : 'h-[27rem] sm:h-[33rem] lg:aspect-[6/5] lg:h-auto'
+              }`}
+            >
               <div
                 className={`relative z-20 flex shrink-0 items-center justify-between gap-4 px-5 pt-5 pb-4 sm:px-7 sm:pt-6 ${
                   activePreview ? 'border-b border-line bg-canvas' : ''
@@ -865,23 +964,39 @@ function Resume() {
                       </button>
                     </>
                   )}
+                  {activePreview && (
+                    <a
+                      href={activePreview.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="label inline-flex items-center gap-1 text-cobalt transition-colors hover:text-ink"
+                    >
+                      Open <Icon name="arrowUpRight" size={12} />
+                    </a>
+                  )}
                   <span className="label text-subtle">Preview</span>
                 </div>
               </div>
 
               {activePreview ? (
-                <div className="min-h-0 flex-1 bg-surface">
+                <div className="relative aspect-[210/297] w-full bg-surface">
                   {activePreview.kind === 'pdf' ? (
-                    <iframe
-                      src={`${activePreview.url}#toolbar=0&navpanes=0&view=FitH`}
-                      title="Resume PDF preview"
-                      className="size-full border-0 bg-surface"
-                    />
+                    modalOpen ? (
+                      <div className="flex size-full items-center justify-center bg-canvas px-6 text-center">
+                        <p className="label text-subtle">Viewing resume in full screen…</p>
+                      </div>
+                    ) : (
+                      <iframe
+                        src={`${activePreview.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+                        title="Resume PDF preview"
+                        className="block size-full border-0 bg-surface"
+                      />
+                    )
                   ) : (
                     <img
                       src={activePreview.url}
                       alt="Resume preview"
-                      className="size-full bg-surface object-contain p-3"
+                      className="block size-full bg-surface object-contain p-3"
                     />
                   )}
                 </div>
@@ -898,6 +1013,7 @@ function Resume() {
       <dialog
         ref={dialogRef}
         aria-labelledby={dialogTitleId}
+        onClose={onCloseModal}
         onClick={event => {
           if (event.target === event.currentTarget) closeFullScreen()
         }}
@@ -908,6 +1024,28 @@ function Resume() {
             {previewHeading}
           </h3>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {activePreview && (
+              <>
+                <a
+                  href={activePreview.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open resume in a new tab"
+                  className="btn btn-ghost hidden sm:inline-flex"
+                >
+                  Open in New Tab <Icon name="arrowUpRight" size={15} />
+                </a>
+                <a
+                  href={activePreview.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open resume in a new tab"
+                  className="grid size-11 shrink-0 place-items-center rounded-md border border-line bg-surface text-ink transition-colors hover:border-cobalt hover:text-cobalt sm:hidden"
+                >
+                  <Icon name="arrowUpRight" size={18} />
+                </a>
+              </>
+            )}
             {renderDownloadButton()}
             <button
               type="button"
@@ -953,13 +1091,62 @@ function Resume() {
 
 /* ---------- Contact & footer ---------- */
 
-function Contact() {
-  const rows: [string, string, IconName, string][] = [
-    ['Email Me', profile.email, 'mail', 'Email'],
-    ['Connect on LinkedIn', profile.linkedin, 'linkedin', 'LinkedIn'],
-    ['Explore GitHub', profile.github, 'github', 'GitHub'],
-    ['View Resume', profile.resumePdf, 'file', 'Resume'],
+function Contact({ onOpenResume }: { onOpenResume: () => void }) {
+  const emailAddress = profile.email.replace(/^mailto:/i, '')
+  const phoneUrl = isPlaceholder(profile.phone) ? profile.phone : `tel:${profile.phone.replace(/[^\d+]/g, '')}`
+  const rowClass =
+    'group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-night-text/15 py-6 text-left transition-[background-color,padding] duration-300 hover:bg-cobalt hover:px-5 md:grid-cols-[4rem_1fr_8rem_auto] md:py-7 xl:grid-cols-[25%_1fr_12rem_auto]'
+
+  const rows: {
+    label: string
+    kind: string
+    icon: IconName
+    ariaLabel: string
+    href?: string
+    external?: boolean
+    preserveCase?: boolean
+    onClick?: () => void
+  }[] = [
+    {
+      label: emailAddress,
+      kind: 'Email',
+      icon: 'mail',
+      ariaLabel: `Email ${emailAddress}`,
+      href: `mailto:${emailAddress}`,
+      preserveCase: true,
+    },
+    {
+      label: profile.phone,
+      kind: 'Phone',
+      icon: 'phone',
+      ariaLabel: `Call ${profile.phone}`,
+      href: phoneUrl,
+    },
+    {
+      label: 'Connect on LinkedIn',
+      kind: 'LinkedIn',
+      icon: 'linkedin',
+      ariaLabel: 'Connect on LinkedIn (opens in a new tab)',
+      href: profile.linkedin,
+      external: true,
+    },
+    {
+      label: 'Explore GitHub',
+      kind: 'GitHub',
+      icon: 'github',
+      ariaLabel: 'Explore GitHub (opens in a new tab)',
+      href: profile.github,
+      external: true,
+    },
+    {
+      label: 'View Resume',
+      kind: 'Resume',
+      icon: 'file',
+      ariaLabel: 'View Resume',
+      onClick: onOpenResume,
+    },
   ]
+
   return (
     <section id="contact" tabIndex={-1} className="bg-night text-night-text">
       <div className="page-wrap pt-16 pb-14 md:pt-20 md:pb-20">
@@ -971,16 +1158,54 @@ function Contact() {
           </div>
         </div>
         <ul data-reveal className="mt-14 border-t border-night-text/15 lg:mt-20">
-          {rows.map(([label, url, icon, kind], i) => (
-            <li key={label}>
-              <ActionLink url={url} className="group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-4 border-b border-night-text/15 py-6 text-left transition-[background-color,padding] duration-300 hover:bg-cobalt hover:px-5 md:grid-cols-[4rem_1fr_8rem_auto] md:py-7 xl:grid-cols-[25%_1fr_12rem_auto]">
+          {rows.map((row, i) => {
+            const atIndex = row.preserveCase ? row.label.indexOf('@') : -1
+            const displayLabel =
+              atIndex > 0 ? (
+                <>
+                  {row.label.slice(0, atIndex)}
+                  <wbr />
+                  {row.label.slice(atIndex)}
+                </>
+              ) : (
+                row.label
+              )
+            const content = (
+              <>
                 <span className="label text-night-text/60 group-hover:text-white">{pad(i + 1)}</span>
-                <span className="font-display text-contact font-semibold uppercase">{label}</span>
-                <span className="label hidden text-night-text/60 group-hover:text-white md:block">{kind}</span>
-                <span className="grid size-11 place-items-center rounded-full border border-night-text/25 transition-colors group-hover:border-white group-hover:bg-white group-hover:text-cobalt md:size-12"><Icon name={icon} size={19} /></span>
-              </ActionLink>
-            </li>
-          ))}
+                <span
+                  className={
+                    row.preserveCase
+                      ? 'min-w-0 font-display text-contact font-semibold [overflow-wrap:anywhere]'
+                      : 'font-display text-contact font-semibold uppercase'
+                  }
+                >
+                  {displayLabel}
+                </span>
+                <span className="label hidden text-night-text/60 group-hover:text-white md:block">{row.kind}</span>
+                <span className="grid size-11 place-items-center rounded-full border border-night-text/25 transition-colors group-hover:border-white group-hover:bg-white group-hover:text-cobalt md:size-12"><Icon name={row.icon} size={19} /></span>
+              </>
+            )
+            return (
+              <li key={row.label}>
+                {row.onClick ? (
+                  <button type="button" onClick={row.onClick} aria-label={row.ariaLabel} className={`${rowClass} cursor-pointer`}>
+                    {content}
+                  </button>
+                ) : (
+                  <a
+                    href={row.href}
+                    aria-label={row.ariaLabel}
+                    target={row.external ? '_blank' : undefined}
+                    rel={row.external ? 'noopener noreferrer' : undefined}
+                    className={rowClass}
+                  >
+                    {content}
+                  </a>
+                )}
+              </li>
+            )
+          })}
         </ul>
         <SectionNav current="contact" dark className="mt-14 lg:mt-16" />
       </div>
@@ -995,8 +1220,12 @@ function FooterAvatar() {
       <img
         src={profile.aboutImage}
         alt="Bhanu Aravapalli"
+        width={1080}
+        height={1217}
+        loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
-        className="size-12 shrink-0 rounded-full object-cover object-top ring-1 ring-night-text/20"
+        className="size-12 shrink-0 overflow-hidden rounded-full object-cover object-[50%_18%] ring-1 ring-night-text/20"
       />
     )
   }
@@ -1049,6 +1278,13 @@ export default function App() {
   const [active, setActive] = useState<NavId>('home')
   const [notice, setNotice] = useState<{ id: number; text: string } | null>(null)
   const notify = useCallback((text: string) => setNotice({ id: Date.now(), text }), [])
+  const resumeDialogRef = useRef<HTMLDialogElement>(null)
+  const [resumeModalOpen, setResumeModalOpen] = useState(false)
+  const openResumeModal = useCallback(() => {
+    setResumeModalOpen(true)
+    resumeDialogRef.current?.showModal()
+  }, [])
+  const closeResumeModal = useCallback(() => setResumeModalOpen(false), [])
 
   useEffect(() => {
     if (!notice) return
@@ -1097,7 +1333,7 @@ export default function App() {
         <About />
         <Education />
 
-        {/* 03 — EXPERTISE & PROJECTS (Skills & all 5 Projects) */}
+        {/* 03 — EXPERTISE & PROJECTS (Skills & all 4 Projects) */}
         <div id="expertise-projects" tabIndex={-1}>
           <Skills />
           <Projects />
@@ -1106,11 +1342,16 @@ export default function App() {
         {/* 04 — EXPERIENCE */}
         <Experience />
 
-        {/* 07 — RESUME */}
-        <Resume />
+        {/* RESUME */}
+        <Resume
+          dialogRef={resumeDialogRef}
+          modalOpen={resumeModalOpen}
+          onOpenModal={openResumeModal}
+          onCloseModal={closeResumeModal}
+        />
 
         {/* 05 — CONTACT */}
-        <Contact />
+        <Contact onOpenResume={openResumeModal} />
       </main>
       <Footer />
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
